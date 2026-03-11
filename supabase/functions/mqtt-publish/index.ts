@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import mqtt from "npm:mqtt@5.10.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,57 +45,57 @@ Deno.serve(async (req) => {
     const host = config.broker_host || Deno.env.get("HIVEMQ_HOST")!;
     const username = config.username || Deno.env.get("HIVEMQ_USERNAME")!;
     const password = config.password || Deno.env.get("HIVEMQ_PASSWORD")!;
-    const qos = parseInt(config.qos || "1");
+    const qos = parseInt(config.qos || "1") as 0 | 1 | 2;
 
-    console.log("Using broker:", host, "username:", username);
+    console.log("Connecting to broker:", host, "username:", username);
 
-    // HiveMQ Cloud REST API for MQTT publish
-    const url = `https://${host}:8443/api/v1/mqtt/publish`;
-    const auth = btoa(`${username}:${password}`);
+    // Connect via MQTT over secure WebSocket (port 8884 for HiveMQ Cloud)
+    const brokerUrl = `wss://${host}:8884/mqtt`;
 
     const mqttPayload = typeof payload === "string" ? payload : JSON.stringify(payload);
 
-    console.log("Publishing to:", url, "topic:", topic);
+    // Publish using mqtt.js
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        reject(new Error("MQTT connection timed out after 10s"));
+      }, 10000);
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Basic ${auth}`,
-        },
-        body: JSON.stringify({
-          topic,
-          payload: mqttPayload,
-          qos,
-        }),
-        signal: controller.signal,
+      const client = mqtt.connect(brokerUrl, {
+        username,
+        password,
+        protocol: "wss",
+        connectTimeout: 8000,
+        clean: true,
       });
 
-      clearTimeout(timeout);
+      client.on("connect", () => {
+        console.log("Connected to MQTT broker");
+        client.publish(topic, mqttPayload, { qos }, (err) => {
+          clearTimeout(timeout);
+          if (err) {
+            console.error("Publish error:", err);
+            client.end();
+            reject(err);
+          } else {
+            console.log("Published successfully to:", topic);
+            client.end();
+            resolve();
+          }
+        });
+      });
 
-      const responseText = await response.text();
-      console.log("HiveMQ response:", response.status, responseText);
+      client.on("error", (err) => {
+        clearTimeout(timeout);
+        console.error("MQTT connection error:", err.message);
+        client.end();
+        reject(err);
+      });
+    });
 
-      if (!response.ok) {
-        throw new Error(`HiveMQ API error: ${response.status} - ${responseText}`);
-      }
-
-      return new Response(
-        JSON.stringify({ status: "published", topic }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    } catch (fetchErr) {
-      clearTimeout(timeout);
-      if (fetchErr.name === "AbortError") {
-        console.error("HiveMQ request timed out");
-        throw new Error("HiveMQ request timed out after 10s");
-      }
-      throw fetchErr;
-    }
+    return new Response(
+      JSON.stringify({ status: "published", topic }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
   } catch (err) {
     console.error("Error:", err.message);
     return new Response(
