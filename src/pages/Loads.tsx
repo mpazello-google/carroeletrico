@@ -102,11 +102,17 @@ export default function Loads() {
           </SelectContent>
         </Select>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label>Corrente (A)</Label>
-          <Input type="number" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} />
-        </div>
+      <div>
+        <Label>Duração (h)</Label>
+        <Select value={f.duration} onValueChange={(v) => setF({ ...f, duration: v })}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {[2, 4, 6, 8].map((h) => (
+              <SelectItem key={h} value={String(h)}>{h}h</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
         <div>
           <Label>Duração (h)</Label>
           <Select value={f.duration} onValueChange={(v) => setF({ ...f, duration: v })}>
