@@ -60,10 +60,19 @@ export default function Dashboard() {
             <CardContent className="space-y-4">
               {circuits.map((c) => {
                 // Relays do circuito (prioriza circuit_id no relay, com fallback para circuit_id do device)
+                const runningRelayIds = new Set(
+                  (loads ?? [])
+                    .filter((l) => l.status === "running")
+                    .map((l) => l.relay_id)
+                );
+
                 const circuitRelays = relays?.filter((r) => {
-                  if (!r.state) return false;
+                  const relayIsActive = r.state || runningRelayIds.has(r.id);
+                  if (!relayIsActive) return false;
+
                   const relayCircuitId = (r as any).circuit_id;
                   if (relayCircuitId) return relayCircuitId === c.id;
+
                   const relayDevice = devices?.find((d) => d.id === r.device_id);
                   return relayDevice?.circuit_id === c.id;
                 }) ?? [];
