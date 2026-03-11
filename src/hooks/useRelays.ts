@@ -74,8 +74,41 @@ export function useToggleRelay() {
       // Log the command
       await supabase.from("relay_commands").insert({
         relay_id: relayId,
-        command: { state, ts: Date.now() },
+        command: { state, ts: Date.now(), source: "manual" },
       });
+
+      if (state) {
+        // Create a manual load entry when turning ON
+        await supabase.from("loads").insert({
+          relay_id: relayId,
+          requested_current: 0, // will be filled from relay config
+          duration_hours: 0,
+          start_time: new Date().toISOString(),
+          status: "running" as const,
+        });
+        // Update with relay's actual current
+        const { data: relay } = await supabase
+          .from("relays")
+          .select("max_current")
+          .eq("id", relayId)
+          .single();
+        if (relay) {
+          await supabase.from("loads")
+            .update({ requested_current: relay.max_current })
+            .eq("relay_id", relayId)
+            .eq("status", "running")
+            .eq("duration_hours", 0);
+        }
+      } else {
+        // Complete manual loads when turning OFF
+        await supabase.from("loads")
+          .update({
+            status: "completed" as const,
+            end_time: new Date().toISOString(),
+          })
+          .eq("relay_id", relayId)
+          .eq("status", "running");
+      }
 
       // Fetch device info
       const { data: device } = await supabase
