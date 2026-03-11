@@ -23,8 +23,8 @@ export default function Loads() {
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editingLoad, setEditingLoad] = useState<any>(null);
-  const [form, setForm] = useState({ relay_id: "", current: "10", duration: "2", start: "" });
-  const [editForm, setEditForm] = useState({ relay_id: "", current: "10", duration: "2", start: "", status: "pending" });
+  const [form, setForm] = useState({ relay_id: "", duration: "2", start: "" });
+  const [editForm, setEditForm] = useState({ relay_id: "", duration: "2", start: "", status: "pending" });
 
   const handleAdd = async () => {
     if (!form.relay_id) { toast.error("Selecione um relay"); return; }
