@@ -123,7 +123,6 @@ export default function Loads() {
               ))}
             </SelectContent>
           </Select>
-        </div>
       </div>
       {showStatus && (
         <div>
