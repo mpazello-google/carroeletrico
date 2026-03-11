@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { PhaseIndicator } from "./PhaseIndicator";
+import { RelayConfigDialog } from "./RelayConfigDialog";
 import { useToggleRelay } from "@/hooks/useRelays";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
