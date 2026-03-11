@@ -1,0 +1,1 @@
+ALTER TABLE public.relays ADD COLUMN circuit_id uuid REFERENCES public.circuits(id) ON DELETE SET NULL DEFAULT NULL;

@@ -239,6 +239,7 @@ export type Database = {
       }
       relays: {
         Row: {
+          circuit_id: string | null
           created_at: string
           device_id: string
           enabled: boolean
@@ -252,6 +253,7 @@ export type Database = {
           voltage: number
         }
         Insert: {
+          circuit_id?: string | null
           created_at?: string
           device_id: string
           enabled?: boolean
@@ -265,6 +267,7 @@ export type Database = {
           voltage?: number
         }
         Update: {
+          circuit_id?: string | null
           created_at?: string
           device_id?: string
           enabled?: boolean
@@ -278,6 +281,13 @@ export type Database = {
           voltage?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "relays_circuit_id_fkey"
+            columns: ["circuit_id"]
+            isOneToOne: false
+            referencedRelation: "circuits"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "relays_device_id_fkey"
             columns: ["device_id"]
