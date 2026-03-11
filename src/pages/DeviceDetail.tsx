@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDevice } from "@/hooks/useDevices";
-import { useRelays } from "@/hooks/useRelays";
+import { useRelays, useStatusPoll } from "@/hooks/useRelays";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { RelayCard } from "@/components/dashboard/RelayCard";
 import { Cpu } from "lucide-react";
@@ -11,6 +11,7 @@ export default function DeviceDetail() {
   const { id } = useParams<{ id: string }>();
   const { data: device, isLoading: loadingDevice } = useDevice(id);
   const { data: relays, isLoading: loadingRelays } = useRelays(id);
+  useStatusPoll(id);
 
   if (loadingDevice) {
     return (
