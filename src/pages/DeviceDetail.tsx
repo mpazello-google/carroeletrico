@@ -8,6 +8,7 @@ import { useRelays, useStatusPoll } from "@/hooks/useRelays";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { RelayCard } from "@/components/dashboard/RelayCard";
 import { AddRelayDialog } from "@/components/dashboard/AddRelayDialog";
+import { RelayConfigDialog } from "@/components/dashboard/RelayConfigDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
