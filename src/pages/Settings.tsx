@@ -152,7 +152,7 @@ export default function Settings() {
                   onChange={(e) => setForm({ ...form, topic_prefix: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Ex: <code className="bg-muted px-1 rounded">{form.topic_prefix || "ems"}/device_id/relay/1/cmd</code>
+                  Ex: <code className="bg-muted px-1 rounded">{form.topic_prefix || "devices"}/esp-13526563/command</code>
                 </p>
               </div>
               <div className="space-y-2">
