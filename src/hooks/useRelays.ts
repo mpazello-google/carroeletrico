@@ -43,23 +43,19 @@ export function useToggleRelay() {
         command: { state, ts: Date.now() },
       });
 
-      // Fetch device info and all relays for this device
-      const [{ data: device }, { data: allRelays }] = await Promise.all([
-        supabase.from("devices").select("device_id").eq("id", deviceId).single(),
-        supabase.from("relays").select("relay_number, state").eq("device_id", deviceId).order("relay_number"),
-      ]);
+      // Fetch device info
+      const { data: device } = await supabase
+        .from("devices")
+        .select("device_id")
+        .eq("id", deviceId)
+        .single();
 
       if (device) {
-        // Build full payload with all 8 relays
-        const payload: Record<string, boolean | number | string> = {
+        const payload = {
           device: device.device_id,
+          [`relay${relayNumber}`]: state,
+          ts: Math.floor(Date.now() / 1000),
         };
-        for (let i = 1; i <= 8; i++) {
-          const relay = allRelays?.find((r) => r.relay_number === i);
-          // Use the new state for the toggled relay, otherwise use DB state
-          payload[`relay${i}`] = i === relayNumber ? state : (relay?.state ?? false);
-        }
-        payload.ts = Math.floor(Date.now() / 1000);
 
         await supabase.functions.invoke("mqtt-publish", {
           body: {
