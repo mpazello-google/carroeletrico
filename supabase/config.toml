@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.mqtt-publish]
 verify_jwt = false
+
+[functions.mqtt-status-poll]
+verify_jwt = false

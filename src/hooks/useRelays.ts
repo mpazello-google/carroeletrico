@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export function useRelays(deviceId?: string) {
   const query = useQuery({
@@ -25,6 +25,40 @@ export function useRelays(deviceId?: string) {
   }, []);
 
   return query;
+}
+
+export function useStatusPoll(deviceId?: string) {
+  const queryClient = useQueryClient();
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!deviceId) return;
+
+    const poll = async () => {
+      try {
+        console.log("Polling MQTT status...");
+        const { data, error } = await supabase.functions.invoke("mqtt-status-poll");
+        if (error) {
+          console.error("Status poll error:", error.message);
+          return;
+        }
+        console.log("Status poll result:", data);
+        // Realtime subscription will auto-refresh the UI when DB updates
+        queryClient.invalidateQueries({ queryKey: ["relays", deviceId] });
+        queryClient.invalidateQueries({ queryKey: ["device", deviceId] });
+      } catch (err) {
+        console.error("Status poll failed:", err);
+      }
+    };
+
+    // Poll immediately, then every 30s
+    poll();
+    intervalRef.current = setInterval(poll, 30000);
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [deviceId, queryClient]);
 }
 
 export function useToggleRelay() {
