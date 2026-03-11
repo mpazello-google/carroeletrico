@@ -59,8 +59,14 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
               {circuits.map((c) => {
-                // Find active relays associated with this circuit
-                const circuitRelays = relays?.filter((r) => (r as any).circuit_id === c.id && r.state) ?? [];
+                // Relays do circuito (prioriza circuit_id no relay, com fallback para circuit_id do device)
+                const circuitRelays = relays?.filter((r) => {
+                  if (!r.state) return false;
+                  const relayCircuitId = (r as any).circuit_id;
+                  if (relayCircuitId) return relayCircuitId === c.id;
+                  const relayDevice = devices?.find((d) => d.id === r.device_id);
+                  return relayDevice?.circuit_id === c.id;
+                }) ?? [];
 
                 const phaseCurrents = { A: 0, B: 0, C: 0 };
                 circuitRelays.forEach((r) => {
