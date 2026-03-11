@@ -65,7 +65,7 @@ export default function Loads() {
       .from("loads")
       .update({
         relay_id: editForm.relay_id,
-        requested_current: parseFloat(editForm.current) || 0,
+        requested_current: getRelayCurrent(editForm.relay_id),
         duration_hours: parseFloat(editForm.duration) || 2,
         start_time: editForm.start ? new Date(editForm.start).toISOString() : null,
         status: editForm.status as any,
