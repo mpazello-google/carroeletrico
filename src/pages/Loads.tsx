@@ -6,13 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useLoads } from "@/hooks/useLoads";
 import { useRelays } from "@/hooks/useRelays";
 import { LoadStatusBadge } from "@/components/dashboard/StatusBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Clock } from "lucide-react";
+import { Plus, Clock, Pencil, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 
 export default function Loads() {
@@ -20,7 +21,10 @@ export default function Loads() {
   const { data: relays } = useRelays();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editingLoad, setEditingLoad] = useState<any>(null);
   const [form, setForm] = useState({ relay_id: "", current: "10", duration: "2", start: "" });
+  const [editForm, setEditForm] = useState({ relay_id: "", current: "10", duration: "2", start: "", status: "pending" });
 
   const handleAdd = async () => {
     if (!form.relay_id) { toast.error("Selecione um relay"); return; }
@@ -39,6 +43,99 @@ export default function Loads() {
     setOpen(false);
   };
 
+  const handleEdit = (load: any) => {
+    setEditingLoad(load);
+    setEditForm({
+      relay_id: load.relay_id,
+      current: String(load.requested_current),
+      duration: String(load.duration_hours),
+      start: load.start_time ? format(new Date(load.start_time), "yyyy-MM-dd'T'HH:mm") : "",
+      status: load.status,
+    });
+    setEditOpen(true);
+  };
+
+  const handleUpdate = async () => {
+    if (!editingLoad) return;
+    const { error } = await supabase
+      .from("loads")
+      .update({
+        relay_id: editForm.relay_id,
+        requested_current: parseFloat(editForm.current) || 0,
+        duration_hours: parseFloat(editForm.duration) || 2,
+        start_time: editForm.start ? new Date(editForm.start).toISOString() : null,
+        status: editForm.status as any,
+      })
+      .eq("id", editingLoad.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Carga atualizada");
+    queryClient.invalidateQueries({ queryKey: ["loads"] });
+    setEditOpen(false);
+    setEditingLoad(null);
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("loads").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Carga excluída");
+    queryClient.invalidateQueries({ queryKey: ["loads"] });
+  };
+
+  const renderForm = (f: typeof form, setF: typeof setForm, onSubmit: () => void, submitLabel: string, showStatus = false) => (
+    <div className="space-y-4">
+      <div>
+        <Label>Relay</Label>
+        <Select value={f.relay_id} onValueChange={(v) => setF({ ...f, relay_id: v })}>
+          <SelectTrigger>
+            <SelectValue placeholder="Selecionar relay" />
+          </SelectTrigger>
+          <SelectContent>
+            {relays?.map((r) => (
+              <SelectItem key={r.id} value={r.id}>
+                Relay {r.relay_number} — {r.name || "Sem nome"}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label>Corrente (A)</Label>
+          <Input type="number" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} />
+        </div>
+        <div>
+          <Label>Duração (h)</Label>
+          <Select value={f.duration} onValueChange={(v) => setF({ ...f, duration: v })}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {[2, 4, 6, 8].map((h) => (
+                <SelectItem key={h} value={String(h)}>{h}h</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      {showStatus && (
+        <div>
+          <Label>Status</Label>
+          <Select value={(f as any).status} onValueChange={(v) => setF({ ...f, status: v } as any)}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {["pending", "scheduled", "running", "completed", "rejected"].map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      <div>
+        <Label>Horário Inicial (opcional)</Label>
+        <Input type="datetime-local" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} />
+      </div>
+      <Button onClick={onSubmit} className="w-full">{submitLabel}</Button>
+    </div>
+  );
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -52,53 +149,19 @@ export default function Loads() {
               <Button size="sm"><Plus className="h-4 w-4 mr-1" /> Nova Carga</Button>
             </DialogTrigger>
             <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Solicitar Carga</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label>Relay</Label>
-                  <Select value={form.relay_id} onValueChange={(v) => setForm({ ...form, relay_id: v })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecionar relay" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {relays?.map((r) => (
-                        <SelectItem key={r.id} value={r.id}>
-                          Relay {r.relay_number} — {r.name || "Sem nome"}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Corrente (A)</Label>
-                    <Input type="number" value={form.current} onChange={(e) => setForm({ ...form, current: e.target.value })} />
-                  </div>
-                  <div>
-                    <Label>Duração (h)</Label>
-                    <Select value={form.duration} onValueChange={(v) => setForm({ ...form, duration: v })}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {[2, 4, 6, 8].map((h) => (
-                          <SelectItem key={h} value={String(h)}>{h}h</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div>
-                  <Label>Horário Inicial (opcional)</Label>
-                  <Input type="datetime-local" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
-                </div>
-                <Button onClick={handleAdd} className="w-full">Solicitar Carga</Button>
-              </div>
+              <DialogHeader><DialogTitle>Solicitar Carga</DialogTitle></DialogHeader>
+              {renderForm(form, setForm, handleAdd, "Solicitar Carga")}
             </DialogContent>
           </Dialog>
         </div>
+
+        {/* Edit dialog */}
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Editar Carga</DialogTitle></DialogHeader>
+            {renderForm(editForm, setEditForm as any, handleUpdate, "Salvar Alterações", true)}
+          </DialogContent>
+        </Dialog>
 
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Carregando...</p>
@@ -136,6 +199,28 @@ export default function Loads() {
                           Previsão: {format(new Date(l.predicted_start), "dd/MM/yyyy HH:mm")}
                         </p>
                       )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(l)}>
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Excluir carga?</AlertDialogTitle>
+                            <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(l.id)}>Excluir</AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
                 </CardContent>
