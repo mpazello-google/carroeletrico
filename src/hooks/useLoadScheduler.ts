@@ -16,11 +16,10 @@ export function useLoadScheduler() {
           return;
         }
         console.log("Scheduler result:", data);
-        if (data?.started > 0 || data?.completed > 0) {
-          queryClient.invalidateQueries({ queryKey: ["loads"] });
-          queryClient.invalidateQueries({ queryKey: ["relays"] });
-          queryClient.invalidateQueries({ queryKey: ["devices"] });
-        }
+        // Always refresh to keep UI in sync
+        queryClient.invalidateQueries({ queryKey: ["loads"] });
+        queryClient.invalidateQueries({ queryKey: ["relays"] });
+        queryClient.invalidateQueries({ queryKey: ["devices"] });
       } catch (err) {
         console.error("Scheduler failed:", err);
       }
