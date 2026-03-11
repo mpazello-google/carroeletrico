@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Zap, Cpu, ToggleLeft, Network, Gauge, Clock } from "lucide-react";
+import { Zap, Cpu, Network, Gauge, Clock, Settings } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
