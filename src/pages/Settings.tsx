@@ -8,12 +8,27 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMqttConfig, useUpdateMqttConfig, useTestMqttConnection } from "@/hooks/useMqttConfig";
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Wifi, WifiOff, Loader2, Save, Radio } from "lucide-react";
+import { Settings as SettingsIcon, Wifi, Loader2, Save, Radio, Moon, Sun } from "lucide-react";
 
 export default function Settings() {
   const { data: config, isLoading } = useMqttConfig();
   const updateConfig = useUpdateMqttConfig();
   const testConnection = useTestMqttConnection();
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+
+  const toggleDarkMode = (checked: boolean) => {
+    setIsDark(checked);
+    document.documentElement.classList.toggle("dark", checked);
+    localStorage.setItem("theme", checked ? "dark" : "light");
+  };
+
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") {
+      document.documentElement.classList.add("dark");
+      setIsDark(true);
+    }
+  }, []);
 
   const [form, setForm] = useState({
     broker_host: "",
@@ -132,6 +147,25 @@ export default function Settings() {
           </CardContent>
         </Card>
 
+        {/* Aparência */}
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base flex items-center gap-2">
+              {isDark ? <Moon className="h-4 w-4 text-primary" /> : <Sun className="h-4 w-4 text-primary" />}
+              Aparência
+            </CardTitle>
+            <CardDescription>Personalize o visual da aplicação</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <Label>Modo Escuro</Label>
+                <p className="text-xs text-muted-foreground">Alternar entre tema claro e escuro</p>
+              </div>
+              <Switch checked={isDark} onCheckedChange={toggleDarkMode} />
+            </div>
+          </CardContent>
+        </Card>
         {/* Topic Configuration */}
         <Card>
           <CardHeader className="pb-4">
