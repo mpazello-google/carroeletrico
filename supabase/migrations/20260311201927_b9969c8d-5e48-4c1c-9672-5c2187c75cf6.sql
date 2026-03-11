@@ -1,0 +1,1 @@
+CREATE POLICY "Public can manage relay_phases" ON public.relay_phases FOR ALL TO anon USING (true) WITH CHECK (true);
