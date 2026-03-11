@@ -30,7 +30,7 @@ export function useRelays(deviceId?: string) {
 export function useToggleRelay() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ relayId, state }: { relayId: string; state: boolean }) => {
+    mutationFn: async ({ relayId, state, deviceId, relayNumber }: { relayId: string; state: boolean; deviceId: string; relayNumber: number }) => {
       const { error } = await supabase
         .from("relays")
         .update({ state })
@@ -42,6 +42,22 @@ export function useToggleRelay() {
         relay_id: relayId,
         command: { state, ts: Date.now() },
       });
+
+      // Publish to HiveMQ via edge function
+      const { data: device } = await supabase
+        .from("devices")
+        .select("device_id")
+        .eq("id", deviceId)
+        .single();
+
+      if (device) {
+        await supabase.functions.invoke("mqtt-publish", {
+          body: {
+            topic: `ems/${device.device_id}/relay/${relayNumber}/cmd`,
+            payload: { state, relay: relayNumber, ts: Date.now() },
+          },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["relays"] });

@@ -15,6 +15,7 @@ interface RelayCardProps {
     phase_configuration: string;
     max_current: number;
     voltage: number;
+    device_id: string;
     relay_phases: { phase: "A" | "B" | "C" }[];
   };
 }
@@ -41,7 +42,7 @@ export function RelayCard({ relay }: RelayCardProps) {
               checked={relay.state}
               disabled={!relay.enabled}
               onCheckedChange={(checked) =>
-                toggle.mutate({ relayId: relay.id, state: checked })
+                toggle.mutate({ relayId: relay.id, state: checked, deviceId: relay.device_id, relayNumber: relay.relay_number })
               }
             />
           )}
