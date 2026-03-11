@@ -113,17 +113,6 @@ export default function Loads() {
           </SelectContent>
         </Select>
       </div>
-        <div>
-          <Label>Duração (h)</Label>
-          <Select value={f.duration} onValueChange={(v) => setF({ ...f, duration: v })}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {[2, 4, 6, 8].map((h) => (
-                <SelectItem key={h} value={String(h)}>{h}h</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-      </div>
       {showStatus && (
         <div>
           <Label>Status</Label>
