@@ -57,7 +57,7 @@ export function AddRelayDialog({ deviceId, existingNumbers }: AddRelayDialogProp
       if (error) throw error;
 
       // Insert default phase
-      const defaultPhases = form.phase_configuration === "tri"
+      const defaultPhases: ("A" | "B" | "C")[] = form.phase_configuration === "tri"
         ? ["A", "B", "C"]
         : form.phase_configuration === "bi"
           ? ["A", "B"]
