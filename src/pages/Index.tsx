@@ -70,34 +70,81 @@ export default function Dashboard() {
           </Card>
         )}
 
-        {/* Devices overview */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Dispositivos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {!devices || devices.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-8 text-center">
-                Nenhum dispositivo cadastrado. Vá para <strong>Dispositivos</strong> para adicionar.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {devices.map((d) => (
-                  <div key={d.id} className="flex items-center justify-between rounded-md border p-3">
-                    <div className="flex items-center gap-3">
-                      <Cpu className="h-4 w-4 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium">{d.name || d.device_id}</p>
-                        <p className="text-xs font-mono text-muted-foreground">{d.device_id}</p>
+        {/* Devices overview with active relays */}
+        <div className="grid gap-4 md:grid-cols-2">
+          {!devices || devices.length === 0 ? (
+            <Card className="md:col-span-2">
+              <CardContent className="py-12 text-center text-muted-foreground">
+                <Cpu className="h-12 w-12 mx-auto mb-4 opacity-30" />
+                <p>Nenhum dispositivo cadastrado. Vá para <strong>Dispositivos</strong> para adicionar.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            devices.map((d) => {
+              const deviceRelays = relays?.filter((r) => r.device_id === d.id) ?? [];
+              const activeDeviceRelays = deviceRelays.filter((r) => r.state);
+              const totalCurrent = activeDeviceRelays.reduce((sum, r) => sum + (r.max_current || 0), 0);
+              const totalPower = activeDeviceRelays.reduce(
+                (sum, r) => sum + (r.max_current || 0) * (r.voltage || 220),
+                0
+              );
+
+              return (
+                <Card key={d.id}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Cpu className="h-4 w-4 text-muted-foreground" />
+                        <CardTitle className="text-base">{d.name || d.device_id}</CardTitle>
+                      </div>
+                      <StatusBadge online={d.online} />
+                    </div>
+                    <p className="text-xs font-mono text-muted-foreground">{d.device_id}</p>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {/* Totals */}
+                    <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/50 p-2">
+                      <div className="text-center">
+                        <p className="text-lg font-bold font-mono text-primary">{activeDeviceRelays.length}</p>
+                        <p className="text-[10px] text-muted-foreground">Ligados</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-lg font-bold font-mono text-warning">{totalCurrent.toFixed(1)}A</p>
+                        <p className="text-[10px] text-muted-foreground">Corrente</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-lg font-bold font-mono text-destructive">{(totalPower / 1000).toFixed(2)}kW</p>
+                        <p className="text-[10px] text-muted-foreground">Potência</p>
                       </div>
                     </div>
-                    <StatusBadge online={d.online} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+
+                    {/* Active relays list */}
+                    {activeDeviceRelays.length > 0 ? (
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-medium text-muted-foreground">Cargas Ligadas</p>
+                        {activeDeviceRelays.map((r) => (
+                          <div key={r.id} className="flex items-center justify-between rounded border border-success/20 bg-success/5 px-2.5 py-1.5">
+                            <div className="flex items-center gap-2">
+                              <div className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
+                              <span className="text-xs font-medium">{r.name || `Relay ${r.relay_number}`}</span>
+                            </div>
+                            <div className="flex gap-2 text-xs font-mono text-muted-foreground">
+                              <span>{r.phase_configuration.toUpperCase()}</span>
+                              <span>{r.max_current}A</span>
+                              <span>{r.voltage}V</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground text-center py-2">Nenhuma carga ligada</p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })
+          )}
+        </div>
 
         {/* Recent loads */}
         {loads && loads.length > 0 && (
