@@ -14,6 +14,21 @@ export default function Settings() {
   const { data: config, isLoading } = useMqttConfig();
   const updateConfig = useUpdateMqttConfig();
   const testConnection = useTestMqttConnection();
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+
+  const toggleDarkMode = (checked: boolean) => {
+    setIsDark(checked);
+    document.documentElement.classList.toggle("dark", checked);
+    localStorage.setItem("theme", checked ? "dark" : "light");
+  };
+
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") {
+      document.documentElement.classList.add("dark");
+      setIsDark(true);
+    }
+  }, []);
 
   const [form, setForm] = useState({
     broker_host: "",
