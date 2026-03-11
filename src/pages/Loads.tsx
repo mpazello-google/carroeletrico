@@ -85,7 +85,9 @@ export default function Loads() {
     queryClient.invalidateQueries({ queryKey: ["loads"] });
   };
 
-  const renderForm = (f: typeof form, setF: typeof setForm, onSubmit: () => void, submitLabel: string, showStatus = false) => (
+  const renderForm = (f: typeof form, setF: typeof setForm, onSubmit: () => void, submitLabel: string, showStatus = false) => {
+    const selectedRelay = relays?.find((r) => r.id === f.relay_id);
+    return (
     <div className="space-y-4">
       <div>
         <Label>Relay</Label>
@@ -102,6 +104,28 @@ export default function Loads() {
           </SelectContent>
         </Select>
       </div>
+      {selectedRelay && (
+        <div className="rounded-md border border-border bg-muted/50 p-3 space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">Características da carga</p>
+          <div className="grid grid-cols-3 gap-2 text-sm">
+            <div>
+              <span className="text-xs text-muted-foreground">Tipo</span>
+              <p className="font-mono font-semibold">{selectedRelay.phase_configuration.toUpperCase()}</p>
+            </div>
+            <div>
+              <span className="text-xs text-muted-foreground">Corrente</span>
+              <p className="font-mono font-semibold">{selectedRelay.max_current}A</p>
+            </div>
+            <div>
+              <span className="text-xs text-muted-foreground">Tensão</span>
+              <p className="font-mono font-semibold">{selectedRelay.voltage}V</p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Potência: <span className="font-semibold font-mono">{((selectedRelay.max_current * selectedRelay.voltage) / 1000).toFixed(2)} kW</span>
+          </p>
+        </div>
+      )}
       <div>
         <Label>Duração (h)</Label>
         <Select value={f.duration} onValueChange={(v) => setF({ ...f, duration: v })}>
@@ -132,7 +156,8 @@ export default function Loads() {
       </div>
       <Button onClick={onSubmit} className="w-full">{submitLabel}</Button>
     </div>
-  );
+    );
+  };
 
   return (
     <AppLayout>
