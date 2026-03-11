@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useCircuits } from "@/hooks/useCircuits";
 import { toast } from "sonner";
 import { Settings2 } from "lucide-react";
 
@@ -28,12 +29,14 @@ interface RelayConfigDialogProps {
     max_current: number;
     voltage: number;
     enabled: boolean;
+    circuit_id?: string | null;
     relay_phases: { phase: Phase }[];
   };
 }
 
 export function RelayConfigDialog({ relay }: RelayConfigDialogProps) {
   const queryClient = useQueryClient();
+  const { data: circuits } = useCircuits();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -45,6 +48,7 @@ export function RelayConfigDialog({ relay }: RelayConfigDialogProps) {
   const [maxCurrent, setMaxCurrent] = useState(relay.max_current);
   const [voltage, setVoltage] = useState(relay.voltage);
   const [enabled, setEnabled] = useState(relay.enabled);
+  const [circuitId, setCircuitId] = useState(relay.circuit_id || "");
 
   useEffect(() => {
     if (open) {
@@ -54,10 +58,10 @@ export function RelayConfigDialog({ relay }: RelayConfigDialogProps) {
       setMaxCurrent(relay.max_current);
       setVoltage(relay.voltage);
       setEnabled(relay.enabled);
+      setCircuitId(relay.circuit_id || "");
     }
   }, [open, relay]);
 
-  // When config changes, auto-select first valid option if current selection is invalid
   useEffect(() => {
     const options = phaseOptions[config];
     const currentKey = [...selectedPhases].sort().join(",");
@@ -70,7 +74,6 @@ export function RelayConfigDialog({ relay }: RelayConfigDialogProps) {
   const handleSave = async () => {
     setSaving(true);
     try {
-      // Update relay
       const { error } = await supabase
         .from("relays")
         .update({
@@ -79,11 +82,11 @@ export function RelayConfigDialog({ relay }: RelayConfigDialogProps) {
           max_current: maxCurrent,
           voltage,
           enabled,
+          circuit_id: circuitId || null,
         })
         .eq("id", relay.id);
       if (error) throw error;
 
-      // Update relay_phases: delete old, insert new
       await supabase.from("relay_phases").delete().eq("relay_id", relay.id);
       const phasesInsert = selectedPhases.map((phase) => ({
         relay_id: relay.id,
@@ -121,6 +124,21 @@ export function RelayConfigDialog({ relay }: RelayConfigDialogProps) {
           <div>
             <Label>Nome</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+
+          <div>
+            <Label>Circuito</Label>
+            <Select value={circuitId} onValueChange={setCircuitId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecionar circuito" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Nenhum</SelectItem>
+                {circuits?.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
