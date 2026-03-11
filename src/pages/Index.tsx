@@ -58,16 +58,34 @@ export default function Dashboard() {
               <CardTitle className="text-base">Circuitos - Limites de Fase</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {circuits.map((c) => (
+              {circuits.map((c) => {
+                // Find devices in this circuit
+                const circuitDevices = devices?.filter((d) => d.circuit_id === c.id) ?? [];
+                const circuitDeviceIds = circuitDevices.map((d) => d.id);
+                const circuitRelays = relays?.filter((r) => circuitDeviceIds.includes(r.device_id) && r.state) ?? [];
+
+                // Calculate current per phase from active relays
+                const phaseCurrents = { A: 0, B: 0, C: 0 };
+                circuitRelays.forEach((r) => {
+                  const phases = r.relay_phases?.map((rp: any) => rp.phase) ?? [];
+                  phases.forEach((p: string) => {
+                    if (p in phaseCurrents) {
+                      phaseCurrents[p as keyof typeof phaseCurrents] += r.max_current || 0;
+                    }
+                  });
+                });
+
+                return (
                 <div key={c.id} className="space-y-2">
                   <p className="text-sm font-semibold">{c.name}</p>
                   <div className="flex flex-wrap gap-4">
-                    <PhaseIndicator phase="A" current={0} maxCurrent={c.phase_a_max_current} />
-                    <PhaseIndicator phase="B" current={0} maxCurrent={c.phase_b_max_current} />
-                    <PhaseIndicator phase="C" current={0} maxCurrent={c.phase_c_max_current} />
+                    <PhaseIndicator phase="A" current={phaseCurrents.A} maxCurrent={c.phase_a_max_current} />
+                    <PhaseIndicator phase="B" current={phaseCurrents.B} maxCurrent={c.phase_b_max_current} />
+                    <PhaseIndicator phase="C" current={phaseCurrents.C} maxCurrent={c.phase_c_max_current} />
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </CardContent>
           </Card>
         )}
