@@ -15,6 +15,7 @@ interface RelayCardProps {
     phase_configuration: string;
     max_current: number;
     voltage: number;
+    device_id: string;
     relay_phases: { phase: "A" | "B" | "C" }[];
   };
 }
