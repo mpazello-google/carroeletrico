@@ -1,1 +1,4 @@
 project_id = "yhsoadjdgyhxdnjjrwlq"
+
+[functions.device-register]
+verify_jwt = false
