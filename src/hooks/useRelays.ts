@@ -51,10 +51,14 @@ export function useToggleRelay() {
         .single();
 
       if (device) {
+        const payload: Record<string, boolean | number> = {};
+        payload[`relay${relayNumber}`] = state;
+        payload.ts = Math.floor(Date.now() / 1000);
+
         await supabase.functions.invoke("mqtt-publish", {
           body: {
-            topic: `ems/${device.device_id}/relay/${relayNumber}/cmd`,
-            payload: { state, relay: relayNumber, ts: Date.now() },
+            topic: `devices/${device.device_id}/command`,
+            payload,
           },
         });
       }
