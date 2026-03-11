@@ -8,6 +8,7 @@ import Devices from "./pages/Devices";
 import DeviceDetail from "./pages/DeviceDetail";
 import Circuits from "./pages/Circuits";
 import Loads from "./pages/Loads";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/devices/:id" element={<DeviceDetail />} />
           <Route path="/circuits" element={<Circuits />} />
           <Route path="/loads" element={<Loads />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

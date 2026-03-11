@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Zap, Cpu, ToggleLeft, Network, Gauge, Clock } from "lucide-react";
+import { Zap, Cpu, Network, Gauge, Clock, Settings } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,6 +17,7 @@ const navItems = [
   { title: "Dispositivos", icon: Cpu, path: "/devices" },
   { title: "Circuitos", icon: Network, path: "/circuits" },
   { title: "Cargas", icon: Clock, path: "/loads" },
+  { title: "Configurações", icon: Settings, path: "/settings" },
 ];
 
 export function AppSidebar() {
