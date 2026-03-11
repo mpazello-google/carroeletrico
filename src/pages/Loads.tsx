@@ -26,12 +26,17 @@ export default function Loads() {
   const [form, setForm] = useState({ relay_id: "", duration: "2", start: "" });
   const [editForm, setEditForm] = useState({ relay_id: "", duration: "2", start: "", status: "pending" });
 
+  const getRelayCurrent = (relayId: string) => {
+    const relay = relays?.find((r) => r.id === relayId);
+    return relay?.max_current || 0;
+  };
+
   const handleAdd = async () => {
     if (!form.relay_id) { toast.error("Selecione um relay"); return; }
     const startTime = form.start ? new Date(form.start).toISOString() : new Date().toISOString();
     const { error } = await supabase.from("loads").insert({
       relay_id: form.relay_id,
-      requested_current: parseFloat(form.current) || 0,
+      requested_current: getRelayCurrent(form.relay_id),
       duration_hours: parseFloat(form.duration) || 2,
       start_time: startTime,
       status: "pending",
@@ -39,7 +44,7 @@ export default function Loads() {
     if (error) { toast.error(error.message); return; }
     toast.success("Carga solicitada");
     queryClient.invalidateQueries({ queryKey: ["loads"] });
-    setForm({ relay_id: "", current: "10", duration: "2", start: "" });
+    setForm({ relay_id: "", duration: "2", start: "" });
     setOpen(false);
   };
 
