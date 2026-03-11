@@ -1,7 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { PhaseIndicator } from "./PhaseIndicator";
-import { RelayConfigDialog } from "./RelayConfigDialog";
 import { useToggleRelay } from "@/hooks/useRelays";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
@@ -37,7 +36,6 @@ export function RelayCard({ relay }: RelayCardProps) {
               <p className="text-xs font-mono text-muted-foreground">RELAY {relay.relay_number}</p>
               <p className="font-semibold text-sm">{relay.name || `Relay ${relay.relay_number}`}</p>
             </div>
-            <RelayConfigDialog relay={relay} />
           </div>
           {toggle.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
