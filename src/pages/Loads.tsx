@@ -156,7 +156,8 @@ export default function Loads() {
       </div>
       <Button onClick={onSubmit} className="w-full">{submitLabel}</Button>
     </div>
-  );
+    );
+  };
 
   return (
     <AppLayout>
