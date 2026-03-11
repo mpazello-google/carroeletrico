@@ -14,6 +14,7 @@ export default function Dashboard() {
   const { data: relays } = useRelays();
   const { data: loads } = useLoads();
   const { data: circuits } = useCircuits();
+  useLoadScheduler();
 
   const onlineCount = devices?.filter((d) => d.online).length ?? 0;
   const activeRelays = relays?.filter((r) => r.state).length ?? 0;
