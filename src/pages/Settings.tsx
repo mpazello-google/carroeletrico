@@ -147,6 +147,25 @@ export default function Settings() {
           </CardContent>
         </Card>
 
+        {/* Aparência */}
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base flex items-center gap-2">
+              {isDark ? <Moon className="h-4 w-4 text-primary" /> : <Sun className="h-4 w-4 text-primary" />}
+              Aparência
+            </CardTitle>
+            <CardDescription>Personalize o visual da aplicação</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <Label>Modo Escuro</Label>
+                <p className="text-xs text-muted-foreground">Alternar entre tema claro e escuro</p>
+              </div>
+              <Switch checked={isDark} onCheckedChange={toggleDarkMode} />
+            </div>
+          </CardContent>
+        </Card>
         {/* Topic Configuration */}
         <Card>
           <CardHeader className="pb-4">
