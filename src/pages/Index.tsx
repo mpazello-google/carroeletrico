@@ -4,6 +4,7 @@ import { useDevices } from "@/hooks/useDevices";
 import { useRelays } from "@/hooks/useRelays";
 import { useLoads } from "@/hooks/useLoads";
 import { useCircuits } from "@/hooks/useCircuits";
+import { useLoadScheduler } from "@/hooks/useLoadScheduler";
 import { StatusBadge, LoadStatusBadge } from "@/components/dashboard/StatusBadge";
 import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
 import { Cpu, ToggleLeft, Zap, Clock, Activity } from "lucide-react";
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const { data: relays } = useRelays();
   const { data: loads } = useLoads();
   const { data: circuits } = useCircuits();
+  useLoadScheduler();
 
   const onlineCount = devices?.filter((d) => d.online).length ?? 0;
   const activeRelays = relays?.filter((r) => r.state).length ?? 0;
