@@ -14,7 +14,258 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      circuits: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          phase_a_max_current: number
+          phase_b_max_current: number
+          phase_c_max_current: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          phase_a_max_current?: number
+          phase_b_max_current?: number
+          phase_c_max_current?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          phase_a_max_current?: number
+          phase_b_max_current?: number
+          phase_c_max_current?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      devices: {
+        Row: {
+          circuit_id: string | null
+          created_at: string
+          device_id: string
+          id: string
+          last_seen: string | null
+          name: string
+          online: boolean
+          updated_at: string
+        }
+        Insert: {
+          circuit_id?: string | null
+          created_at?: string
+          device_id: string
+          id?: string
+          last_seen?: string | null
+          name?: string
+          online?: boolean
+          updated_at?: string
+        }
+        Update: {
+          circuit_id?: string | null
+          created_at?: string
+          device_id?: string
+          id?: string
+          last_seen?: string | null
+          name?: string
+          online?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devices_circuit_id_fkey"
+            columns: ["circuit_id"]
+            isOneToOne: false
+            referencedRelation: "circuits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loads: {
+        Row: {
+          created_at: string
+          duration_hours: number
+          end_time: string | null
+          id: string
+          predicted_start: string | null
+          relay_id: string
+          requested_current: number
+          start_time: string | null
+          status: Database["public"]["Enums"]["load_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          duration_hours: number
+          end_time?: string | null
+          id?: string
+          predicted_start?: string | null
+          relay_id: string
+          requested_current: number
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["load_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_hours?: number
+          end_time?: string | null
+          id?: string
+          predicted_start?: string | null
+          relay_id?: string
+          requested_current?: number
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["load_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loads_relay_id_fkey"
+            columns: ["relay_id"]
+            isOneToOne: false
+            referencedRelation: "relays"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relay_commands: {
+        Row: {
+          command: Json
+          id: string
+          relay_id: string
+          sent_at: string
+        }
+        Insert: {
+          command: Json
+          id?: string
+          relay_id: string
+          sent_at?: string
+        }
+        Update: {
+          command?: Json
+          id?: string
+          relay_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relay_commands_relay_id_fkey"
+            columns: ["relay_id"]
+            isOneToOne: false
+            referencedRelation: "relays"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relay_phases: {
+        Row: {
+          id: string
+          phase: Database["public"]["Enums"]["phase_type"]
+          relay_id: string
+        }
+        Insert: {
+          id?: string
+          phase: Database["public"]["Enums"]["phase_type"]
+          relay_id: string
+        }
+        Update: {
+          id?: string
+          phase?: Database["public"]["Enums"]["phase_type"]
+          relay_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relay_phases_relay_id_fkey"
+            columns: ["relay_id"]
+            isOneToOne: false
+            referencedRelation: "relays"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relay_status: {
+        Row: {
+          device_id: string
+          id: string
+          received_at: string
+          status: Json
+        }
+        Insert: {
+          device_id: string
+          id?: string
+          received_at?: string
+          status: Json
+        }
+        Update: {
+          device_id?: string
+          id?: string
+          received_at?: string
+          status?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relay_status_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relays: {
+        Row: {
+          created_at: string
+          device_id: string
+          enabled: boolean
+          id: string
+          max_current: number
+          name: string
+          phase_configuration: Database["public"]["Enums"]["phase_config"]
+          relay_number: number
+          state: boolean
+          updated_at: string
+          voltage: number
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          enabled?: boolean
+          id?: string
+          max_current?: number
+          name?: string
+          phase_configuration?: Database["public"]["Enums"]["phase_config"]
+          relay_number: number
+          state?: boolean
+          updated_at?: string
+          voltage?: number
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          enabled?: boolean
+          id?: string
+          max_current?: number
+          name?: string
+          phase_configuration?: Database["public"]["Enums"]["phase_config"]
+          relay_number?: number
+          state?: boolean
+          updated_at?: string
+          voltage?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relays_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +274,14 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      load_status:
+        | "pending"
+        | "scheduled"
+        | "running"
+        | "completed"
+        | "rejected"
+      phase_config: "mono" | "bi" | "tri"
+      phase_type: "A" | "B" | "C"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +408,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      load_status: ["pending", "scheduled", "running", "completed", "rejected"],
+      phase_config: ["mono", "bi", "tri"],
+      phase_type: ["A", "B", "C"],
+    },
   },
 } as const
