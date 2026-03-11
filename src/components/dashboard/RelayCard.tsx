@@ -30,12 +30,20 @@ export function RelayCard({ relay }: RelayCardProps) {
       !relay.enabled && "opacity-50"
     )}>
       <CardContent className="p-4 space-y-3">
+        <div>
+          <p className="text-xs font-mono text-muted-foreground">RELAY {relay.relay_number}</p>
+          <p className="font-semibold text-sm">{relay.name || `Relay ${relay.relay_number}`}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {relay.relay_phases.map((rp) => (
+            <PhaseIndicator key={rp.phase} phase={rp.phase} size="sm" />
+          ))}
+        </div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1">
-            <div>
-              <p className="text-xs font-mono text-muted-foreground">RELAY {relay.relay_number}</p>
-              <p className="font-semibold text-sm">{relay.name || `Relay ${relay.relay_number}`}</p>
-            </div>
+          <div className="flex gap-3 text-xs font-mono text-muted-foreground">
+            <span>{relay.phase_configuration.toUpperCase()}</span>
+            <span>{relay.voltage}V</span>
+            <span>{relay.max_current}A</span>
           </div>
           {toggle.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -48,16 +56,6 @@ export function RelayCard({ relay }: RelayCardProps) {
               }
             />
           )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {relay.relay_phases.map((rp) => (
-            <PhaseIndicator key={rp.phase} phase={rp.phase} size="sm" />
-          ))}
-        </div>
-        <div className="flex gap-3 text-xs font-mono text-muted-foreground">
-          <span>{relay.phase_configuration.toUpperCase()}</span>
-          <span>{relay.voltage}V</span>
-          <span>{relay.max_current}A</span>
         </div>
       </CardContent>
     </Card>
