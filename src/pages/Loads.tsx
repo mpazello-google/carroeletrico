@@ -52,7 +52,6 @@ export default function Loads() {
     setEditingLoad(load);
     setEditForm({
       relay_id: load.relay_id,
-      current: String(load.requested_current),
       duration: String(load.duration_hours),
       start: load.start_time ? format(new Date(load.start_time), "yyyy-MM-dd'T'HH:mm") : "",
       status: load.status,
