@@ -17,6 +17,7 @@ const navItems = [
   { title: "Dispositivos", icon: Cpu, path: "/devices" },
   { title: "Circuitos", icon: Network, path: "/circuits" },
   { title: "Cargas", icon: Clock, path: "/loads" },
+  { title: "Configurações", icon: Settings, path: "/settings" },
 ];
 
 export function AppSidebar() {

@@ -25,6 +25,7 @@ const App = () => (
           <Route path="/devices/:id" element={<DeviceDetail />} />
           <Route path="/circuits" element={<Circuits />} />
           <Route path="/loads" element={<Loads />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
