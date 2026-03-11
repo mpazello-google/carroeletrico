@@ -4,6 +4,7 @@ import { useDevices } from "@/hooks/useDevices";
 import { useRelays } from "@/hooks/useRelays";
 import { useLoads } from "@/hooks/useLoads";
 import { useCircuits } from "@/hooks/useCircuits";
+import { useLoadScheduler } from "@/hooks/useLoadScheduler";
 import { StatusBadge, LoadStatusBadge } from "@/components/dashboard/StatusBadge";
 import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
 import { Cpu, ToggleLeft, Zap, Clock, Activity } from "lucide-react";
