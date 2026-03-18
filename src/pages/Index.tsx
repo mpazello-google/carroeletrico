@@ -237,7 +237,7 @@ export default function Dashboard() {
                       <div key={l.id} className="flex items-center justify-between rounded-md border p-3">
                         <div>
                           <p className="text-sm font-medium">
-                            {l.requested_current}A × {l.duration_hours}h
+                            {l.requested_current}A × {l.duration_hours > 0 ? `${l.duration_hours}h` : "Manual"}
                           </p>
                           <p className="text-xs text-muted-foreground font-mono">
                             Relay: {(l as any).relays?.name || "—"}
