@@ -171,20 +171,32 @@ export default function Dashboard() {
                     {activeDeviceRelays.length > 0 ? (
                       <div className="space-y-1.5">
                         <p className="text-xs font-medium text-muted-foreground">Cargas Ligadas</p>
-                        {activeDeviceRelays.map((r) => (
-                          <div key={r.id} className="flex items-center justify-between rounded border border-success/20 bg-success/5 px-2.5 py-1.5">
-                            <div className="flex items-center gap-2">
-                              <div className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-                              <span className="text-xs font-medium">{r.name || `Relay ${r.relay_number}`}</span>
+                        {activeDeviceRelays.map((r) => {
+                          const relayLoad = loads?.find((l) => l.relay_id === r.id && l.status === "running");
+                          return (
+                          <div key={r.id} className="rounded border border-success/20 bg-success/5 px-2.5 py-1.5 space-y-1">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
+                                <span className="text-xs font-medium">{r.name || `Relay ${r.relay_number}`}</span>
+                              </div>
+                              <div className="flex gap-2 text-xs font-mono text-muted-foreground">
+                                <span>{r.phase_configuration.toUpperCase()}</span>
+                                <span>{r.max_current}A</span>
+                                <span>{r.voltage}V</span>
+                                <span className="text-foreground font-semibold">{(calcPower(r.max_current || 0, r.voltage || 220, r.phase_configuration) / 1000).toFixed(2)}kW</span>
+                              </div>
                             </div>
-                            <div className="flex gap-2 text-xs font-mono text-muted-foreground">
-                              <span>{r.phase_configuration.toUpperCase()}</span>
-                              <span>{r.max_current}A</span>
-                              <span>{r.voltage}V</span>
-                              <span className="text-foreground font-semibold">{(calcPower(r.max_current || 0, r.voltage || 220, r.phase_configuration) / 1000).toFixed(2)}kW</span>
-                            </div>
+                            {relayLoad?.start_time && (
+                              <div className="flex gap-3 text-[10px] font-mono text-muted-foreground pl-3.5">
+                                <span>⏱ {format(new Date(relayLoad.start_time), "HH:mm")}</span>
+                                <span>⏳ {formatDistanceToNow(new Date(relayLoad.start_time), { locale: ptBR, addSuffix: false })}</span>
+                                {relayLoad.duration_hours > 0 && <span>📅 {relayLoad.duration_hours}h</span>}
+                              </div>
+                            )}
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : (
                       <p className="text-xs text-muted-foreground text-center py-2">Nenhuma carga ligada</p>
