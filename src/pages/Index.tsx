@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDevices } from "@/hooks/useDevices";
@@ -7,8 +8,8 @@ import { useCircuits } from "@/hooks/useCircuits";
 import { useLoadScheduler } from "@/hooks/useLoadScheduler";
 import { StatusBadge, LoadStatusBadge } from "@/components/dashboard/StatusBadge";
 import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
-import { Cpu, ToggleLeft, Zap, Clock, Activity } from "lucide-react";
-
+import { Cpu, ToggleLeft, Zap, Clock, Activity, Filter } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export default function Dashboard() {
   const { data: devices } = useDevices();
   const { data: relays } = useRelays();
