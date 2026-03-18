@@ -1,7 +1,7 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDevices } from "@/hooks/useDevices";
-import { useRelays } from "@/hooks/useRelays";
+import { useRelays, useStatusPoll } from "@/hooks/useRelays";
 import { useLoads } from "@/hooks/useLoads";
 import { useCircuits } from "@/hooks/useCircuits";
 import { useLoadScheduler } from "@/hooks/useLoadScheduler";
@@ -15,6 +15,7 @@ export default function Dashboard() {
   const { data: loads } = useLoads();
   const { data: circuits } = useCircuits();
   useLoadScheduler();
+  useStatusPoll();
 
   const onlineCount = devices?.filter((d) => d.online).length ?? 0;
   const activeRelays = relays?.filter((r) => r.state).length ?? 0;

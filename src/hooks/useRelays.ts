@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getSchedulerInterval } from "@/hooks/useLoadScheduler";
 
 export function useRelays(deviceId?: string) {
   const query = useQuery({
@@ -30,10 +31,16 @@ export function useRelays(deviceId?: string) {
 export function useStatusPoll(deviceId?: string) {
   const queryClient = useQueryClient();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [intervalMs, setIntervalMs] = useState(getSchedulerInterval);
+
+  // Listen for interval changes
+  useEffect(() => {
+    const handler = () => setIntervalMs(getSchedulerInterval());
+    window.addEventListener("scheduler-interval-changed", handler);
+    return () => window.removeEventListener("scheduler-interval-changed", handler);
+  }, []);
 
   useEffect(() => {
-    if (!deviceId) return;
-
     const poll = async () => {
       try {
         console.log("Polling MQTT status...");
@@ -43,22 +50,24 @@ export function useStatusPoll(deviceId?: string) {
           return;
         }
         console.log("Status poll result:", data);
-        // Realtime subscription will auto-refresh the UI when DB updates
-        queryClient.invalidateQueries({ queryKey: ["relays", deviceId] });
-        queryClient.invalidateQueries({ queryKey: ["device", deviceId] });
+        if (deviceId) {
+          queryClient.invalidateQueries({ queryKey: ["relays", deviceId] });
+          queryClient.invalidateQueries({ queryKey: ["device", deviceId] });
+        }
+        queryClient.invalidateQueries({ queryKey: ["relays"] });
+        queryClient.invalidateQueries({ queryKey: ["devices"] });
       } catch (err) {
         console.error("Status poll failed:", err);
       }
     };
 
-    // Poll immediately, then every 30s
     poll();
-    intervalRef.current = setInterval(poll, 30000);
+    intervalRef.current = setInterval(poll, intervalMs);
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [deviceId, queryClient]);
+  }, [deviceId, queryClient, intervalMs]);
 }
 
 export function useToggleRelay() {
