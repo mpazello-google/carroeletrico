@@ -31,6 +31,14 @@ export default function Loads() {
     return relay?.max_current || 0;
   };
 
+  const calcPower = (current: number, voltage: number, phaseConfig: string): number => {
+    switch (phaseConfig) {
+      case "bi": return current * voltage * 2;
+      case "tri": return current * voltage * Math.sqrt(3);
+      default: return current * voltage;
+    }
+  };
+
   const handleAdd = async () => {
     if (!form.relay_id) { toast.error("Selecione um relay"); return; }
     const startTime = form.start ? new Date(form.start).toISOString() : new Date().toISOString();
@@ -122,7 +130,7 @@ export default function Loads() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Potência: <span className="font-semibold font-mono">{((selectedRelay.max_current * selectedRelay.voltage) / 1000).toFixed(2)} kW</span>
+            Potência: <span className="font-semibold font-mono">{(calcPower(selectedRelay.max_current, selectedRelay.voltage, selectedRelay.phase_configuration) / 1000).toFixed(2)} kW</span>
           </p>
         </div>
       )}
