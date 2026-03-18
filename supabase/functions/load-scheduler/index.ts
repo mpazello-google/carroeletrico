@@ -124,6 +124,9 @@ Deno.serve(async (req) => {
     // STOP loads that exceeded duration
     for (const load of running || []) {
       try {
+        // Skip manual loads (duration_hours = 0) — they are stopped manually
+        if (!load.duration_hours || load.duration_hours <= 0) continue;
+
         const startTime = new Date(load.start_time!);
         const endTime = new Date(startTime.getTime() + load.duration_hours * 3600000);
 
