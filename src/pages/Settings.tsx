@@ -158,6 +158,50 @@ export default function Settings() {
           </CardContent>
         </Card>
 
+        {/* Scheduler Interval */}
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Timer className="h-4 w-4 text-primary" />
+              Intervalo do Scheduler
+            </CardTitle>
+            <CardDescription>Frequência de atualização do status do sistema</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="scheduler_interval">Intervalo (ms)</Label>
+                <Input
+                  id="scheduler_interval"
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  value={schedulerMs}
+                  onChange={(e) => handleSchedulerChange(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Mínimo: 1000ms. Atual: <strong>{(schedulerMs / 1000).toFixed(1)}s</strong>
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label>Presets</Label>
+                <div className="flex gap-2 flex-wrap">
+                  {[2000, 5000, 10000, 30000].map((ms) => (
+                    <Button
+                      key={ms}
+                      variant={schedulerMs === ms ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => handleSchedulerChange(String(ms))}
+                    >
+                      {ms / 1000}s
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Aparência */}
         <Card>
           <CardHeader className="pb-4">
