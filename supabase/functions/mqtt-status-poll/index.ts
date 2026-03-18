@@ -104,10 +104,21 @@ Deno.serve(async (req) => {
       });
     });
 
-    // Update DB for each collected status
+    // Deduplicate: keep only the latest message per device (highest ts)
+    const latestByDevice = new Map<string, { device: string; payload: Record<string, unknown> }>();
+    for (const msg of collected) {
+      const existing = latestByDevice.get(msg.device);
+      const msgTs = Number(msg.payload.ts || 0);
+      const existingTs = existing ? Number(existing.payload.ts || 0) : -1;
+      if (msgTs > existingTs) {
+        latestByDevice.set(msg.device, msg);
+      }
+    }
+
+    // Update DB for each device's latest status
     const updates: string[] = [];
 
-    for (const msg of collected) {
+    for (const [, msg] of latestByDevice) {
       const deviceUuid = deviceMap.get(msg.device);
       if (!deviceUuid) {
         console.log(`Unknown device: ${msg.device}, skipping`);
