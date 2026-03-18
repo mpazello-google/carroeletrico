@@ -8,13 +8,24 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMqttConfig, useUpdateMqttConfig, useTestMqttConnection } from "@/hooks/useMqttConfig";
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Wifi, Loader2, Save, Radio, Moon, Sun } from "lucide-react";
+import { Settings as SettingsIcon, Wifi, Loader2, Save, Radio, Moon, Sun, Timer } from "lucide-react";
+import { useSchedulerInterval } from "@/hooks/useLoadScheduler";
 
 export default function Settings() {
   const { data: config, isLoading } = useMqttConfig();
   const updateConfig = useUpdateMqttConfig();
   const testConnection = useTestMqttConnection();
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [schedulerMs, setSchedulerMs] = useSchedulerInterval();
+
+  const handleSchedulerChange = (value: string) => {
+    const ms = parseInt(value, 10);
+    if (!isNaN(ms) && ms >= 1000) {
+      setSchedulerMs(ms);
+      window.dispatchEvent(new Event("scheduler-interval-changed"));
+      toast.success(`Intervalo atualizado para ${ms}ms`);
+    }
+  };
 
   const toggleDarkMode = (checked: boolean) => {
     setIsDark(checked);
@@ -143,6 +154,50 @@ export default function Settings() {
                 onCheckedChange={(checked) => setForm({ ...form, use_tls: checked ? "true" : "false" })}
               />
               <Label>Usar TLS/SSL</Label>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Scheduler Interval */}
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Timer className="h-4 w-4 text-primary" />
+              Intervalo do Scheduler
+            </CardTitle>
+            <CardDescription>Frequência de atualização do status do sistema</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="scheduler_interval">Intervalo (ms)</Label>
+                <Input
+                  id="scheduler_interval"
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  value={schedulerMs}
+                  onChange={(e) => handleSchedulerChange(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Mínimo: 1000ms. Atual: <strong>{(schedulerMs / 1000).toFixed(1)}s</strong>
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label>Presets</Label>
+                <div className="flex gap-2 flex-wrap">
+                  {[2000, 5000, 10000, 30000].map((ms) => (
+                    <Button
+                      key={ms}
+                      variant={schedulerMs === ms ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => handleSchedulerChange(String(ms))}
+                    >
+                      {ms / 1000}s
+                    </Button>
+                  ))}
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
