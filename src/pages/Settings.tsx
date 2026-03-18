@@ -8,7 +8,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMqttConfig, useUpdateMqttConfig, useTestMqttConnection } from "@/hooks/useMqttConfig";
 import { toast } from "sonner";
-import { Settings as SettingsIcon, Wifi, Loader2, Save, Radio, Moon, Sun } from "lucide-react";
+import { Settings as SettingsIcon, Wifi, Loader2, Save, Radio, Moon, Sun, Timer } from "lucide-react";
+import { useSchedulerInterval } from "@/hooks/useLoadScheduler";
 
 export default function Settings() {
   const { data: config, isLoading } = useMqttConfig();
