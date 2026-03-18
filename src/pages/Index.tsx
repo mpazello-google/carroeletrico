@@ -191,7 +191,7 @@ export default function Dashboard() {
                               <div className="flex gap-3 text-[10px] font-mono text-muted-foreground pl-3.5">
                                 <span>⏱ {format(new Date(relayLoad.start_time), "HH:mm")}</span>
                                 <span>⏳ {formatDistanceToNow(new Date(relayLoad.start_time), { locale: ptBR, addSuffix: false })}</span>
-                                {relayLoad.duration_hours > 0 && <span>📅 {relayLoad.duration_hours}h</span>}
+                                {relayLoad.duration_hours > 0 ? <span>📅 {relayLoad.duration_hours}h</span> : <span>🔧 Manual</span>}
                               </div>
                             )}
                           </div>
@@ -237,7 +237,7 @@ export default function Dashboard() {
                       <div key={l.id} className="flex items-center justify-between rounded-md border p-3">
                         <div>
                           <p className="text-sm font-medium">
-                            {l.requested_current}A × {l.duration_hours}h
+                            {l.requested_current}A × {l.duration_hours > 0 ? `${l.duration_hours}h` : "Manual"}
                           </p>
                           <p className="text-xs text-muted-foreground font-mono">
                             Relay: {(l as any).relays?.name || "—"}
