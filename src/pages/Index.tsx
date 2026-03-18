@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDevices } from "@/hooks/useDevices";
@@ -7,8 +8,8 @@ import { useCircuits } from "@/hooks/useCircuits";
 import { useLoadScheduler } from "@/hooks/useLoadScheduler";
 import { StatusBadge, LoadStatusBadge } from "@/components/dashboard/StatusBadge";
 import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
-import { Cpu, ToggleLeft, Zap, Clock, Activity } from "lucide-react";
-
+import { Cpu, ToggleLeft, Zap, Clock, Activity, Filter } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export default function Dashboard() {
   const { data: devices } = useDevices();
   const { data: relays } = useRelays();
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const { data: circuits } = useCircuits();
   useLoadScheduler();
   useStatusPoll();
+  const [loadFilter, setLoadFilter] = useState<string>("all");
 
   const onlineCount = devices?.filter((d) => d.online).length ?? 0;
   const activeRelays = relays?.filter((r) => r.state).length ?? 0;
@@ -183,25 +185,42 @@ export default function Dashboard() {
         {loads && loads.length > 0 && (
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Clock className="h-4 w-4" /> Cargas Recentes
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Clock className="h-4 w-4" /> Cargas Recentes
+                </CardTitle>
+                <ToggleGroup type="single" value={loadFilter} onValueChange={(v) => v && setLoadFilter(v)} size="sm">
+                  <ToggleGroupItem value="all" className="text-xs px-2.5 h-7">Todas</ToggleGroupItem>
+                  <ToggleGroupItem value="running" className="text-xs px-2.5 h-7">Ativas</ToggleGroupItem>
+                  <ToggleGroupItem value="pending" className="text-xs px-2.5 h-7">Pendentes</ToggleGroupItem>
+                  <ToggleGroupItem value="completed" className="text-xs px-2.5 h-7">Concluídas</ToggleGroupItem>
+                </ToggleGroup>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                {loads.slice(0, 5).map((l) => (
-                  <div key={l.id} className="flex items-center justify-between rounded-md border p-3">
-                    <div>
-                      <p className="text-sm font-medium">
-                        {l.requested_current}A × {l.duration_hours}h
-                      </p>
-                      <p className="text-xs text-muted-foreground font-mono">
-                        Relay: {(l as any).relays?.name || "—"}
-                      </p>
-                    </div>
-                    <LoadStatusBadge status={l.status} />
-                  </div>
-                ))}
+                {(() => {
+                  const filtered = loadFilter === "all"
+                    ? loads
+                    : loads.filter((l) => l.status === loadFilter);
+                  return filtered.length === 0 ? (
+                    <p className="text-xs text-muted-foreground text-center py-4">Nenhuma carga com este filtro</p>
+                  ) : (
+                    filtered.slice(0, 10).map((l) => (
+                      <div key={l.id} className="flex items-center justify-between rounded-md border p-3">
+                        <div>
+                          <p className="text-sm font-medium">
+                            {l.requested_current}A × {l.duration_hours}h
+                          </p>
+                          <p className="text-xs text-muted-foreground font-mono">
+                            Relay: {(l as any).relays?.name || "—"}
+                          </p>
+                        </div>
+                        <LoadStatusBadge status={l.status} />
+                      </div>
+                    ))
+                  );
+                })()}
               </div>
             </CardContent>
           </Card>
