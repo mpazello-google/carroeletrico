@@ -10,6 +10,8 @@ import { StatusBadge, LoadStatusBadge } from "@/components/dashboard/StatusBadge
 import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
 import { Cpu, ToggleLeft, Zap, Clock, Activity, Filter } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { format, formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
 export default function Dashboard() {
   // Calcula potência corretamente baseado na configuração de fases
   const calcPower = (current: number, voltage: number, phaseConfig: string): number => {
