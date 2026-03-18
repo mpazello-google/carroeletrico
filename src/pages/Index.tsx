@@ -17,6 +17,7 @@ export default function Dashboard() {
   const { data: circuits } = useCircuits();
   useLoadScheduler();
   useStatusPoll();
+  const [loadFilter, setLoadFilter] = useState<string>("all");
 
   const onlineCount = devices?.filter((d) => d.online).length ?? 0;
   const activeRelays = relays?.filter((r) => r.state).length ?? 0;
