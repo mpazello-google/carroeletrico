@@ -179,6 +179,7 @@ export default function Dashboard() {
                               <span>{r.phase_configuration.toUpperCase()}</span>
                               <span>{r.max_current}A</span>
                               <span>{r.voltage}V</span>
+                              <span className="text-foreground font-semibold">{(calcPower(r.max_current || 0, r.voltage || 220, r.phase_configuration) / 1000).toFixed(2)}kW</span>
                             </div>
                           </div>
                         ))}
