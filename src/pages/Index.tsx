@@ -8,7 +8,7 @@ import { useCircuits } from "@/hooks/useCircuits";
 import { useLoadScheduler } from "@/hooks/useLoadScheduler";
 import { StatusBadge, LoadStatusBadge } from "@/components/dashboard/StatusBadge";
 import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
-import { Cpu, ToggleLeft, Zap, Clock, Activity, Filter } from "lucide-react";
+import { Cpu, ToggleLeft, Zap, Clock, Activity, Filter, Power } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
