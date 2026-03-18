@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getSchedulerInterval } from "@/hooks/useLoadScheduler";
 
 export function useRelays(deviceId?: string) {
   const query = useQuery({
