@@ -11,6 +11,18 @@ import { PhaseIndicator } from "@/components/dashboard/PhaseIndicator";
 import { Cpu, ToggleLeft, Zap, Clock, Activity, Filter } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export default function Dashboard() {
+  // Calcula potência corretamente baseado na configuração de fases
+  const calcPower = (current: number, voltage: number, phaseConfig: string): number => {
+    switch (phaseConfig) {
+      case "bi":
+        return current * voltage * 2;
+      case "tri":
+        return current * voltage * Math.sqrt(3);
+      default: // mono
+        return current * voltage;
+    }
+  };
+
   const { data: devices } = useDevices();
   const { data: relays } = useRelays();
   const { data: loads } = useLoads();
