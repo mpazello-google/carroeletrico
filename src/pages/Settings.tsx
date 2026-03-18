@@ -16,6 +16,16 @@ export default function Settings() {
   const updateConfig = useUpdateMqttConfig();
   const testConnection = useTestMqttConnection();
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [schedulerMs, setSchedulerMs] = useSchedulerInterval();
+
+  const handleSchedulerChange = (value: string) => {
+    const ms = parseInt(value, 10);
+    if (!isNaN(ms) && ms >= 1000) {
+      setSchedulerMs(ms);
+      window.dispatchEvent(new Event("scheduler-interval-changed"));
+      toast.success(`Intervalo atualizado para ${ms}ms`);
+    }
+  };
 
   const toggleDarkMode = (checked: boolean) => {
     setIsDark(checked);
