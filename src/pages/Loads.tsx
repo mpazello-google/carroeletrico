@@ -130,7 +130,7 @@ export default function Loads() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Potência: <span className="font-semibold font-mono">{((selectedRelay.max_current * selectedRelay.voltage) / 1000).toFixed(2)} kW</span>
+            Potência: <span className="font-semibold font-mono">{(calcPower(selectedRelay.max_current, selectedRelay.voltage, selectedRelay.phase_configuration) / 1000).toFixed(2)} kW</span>
           </p>
         </div>
       )}
