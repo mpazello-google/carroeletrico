@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useEffect } from "react";
 
 export function useCircuits() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["circuits"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -13,4 +14,16 @@ export function useCircuits() {
       return data;
     },
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("circuits-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "circuits" }, () => {
+        query.refetch();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
+  return query;
 }
