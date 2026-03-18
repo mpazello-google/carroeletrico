@@ -132,7 +132,7 @@ export default function Dashboard() {
               const activeDeviceRelays = deviceRelays.filter((r) => r.state);
               const totalCurrent = activeDeviceRelays.reduce((sum, r) => sum + (r.max_current || 0), 0);
               const totalPower = activeDeviceRelays.reduce(
-                (sum, r) => sum + (r.max_current || 0) * (r.voltage || 220),
+                (sum, r) => sum + calcPower(r.max_current || 0, r.voltage || 220, r.phase_configuration),
                 0
               );
 
