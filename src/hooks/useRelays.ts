@@ -86,11 +86,25 @@ export function useStatusPoll(deviceId?: string) {
 
 // Track in-flight mutations to avoid invalidation conflicts
 const pendingMutations = new Map<string, number>();
+// Lock to prevent double-fire per relay
+const mutationLocks = new Set<string>();
 
 export function useToggleRelay() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ relayId, state, deviceId, relayNumber }: { relayId: string; state: boolean; deviceId: string; relayNumber: number }) => {
+      // Prevent double-fire: if this relay already has a mutation in flight, reject
+      if (mutationLocks.has(relayId)) {
+        throw new Error("Relay toggle already in progress");
+      }
+      mutationLocks.add(relayId);
+
+      try {
+        const { error } = await supabase
+          .from("relays")
+          .update({ state })
+          .eq("id", relayId);
+        if (error) throw error;
       const { error } = await supabase
         .from("relays")
         .update({ state })
