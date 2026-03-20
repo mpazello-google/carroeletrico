@@ -22,6 +22,7 @@ interface RelayCardProps {
 
 export function RelayCard({ relay }: RelayCardProps) {
   const toggle = useToggleRelay();
+  const isPending = toggle.isPending && toggle.variables?.relayId === relay.id;
 
   return (
     <Card className={cn(
@@ -45,9 +46,8 @@ export function RelayCard({ relay }: RelayCardProps) {
             <span>{relay.voltage}V</span>
             <span>{relay.max_current}A</span>
           </div>
-          {toggle.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-          ) : (
+          <div className="flex items-center gap-2">
+            {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
             <Switch
               checked={relay.state}
               disabled={!relay.enabled}
@@ -55,7 +55,7 @@ export function RelayCard({ relay }: RelayCardProps) {
                 toggle.mutate({ relayId: relay.id, state: checked, deviceId: relay.device_id, relayNumber: relay.relay_number })
               }
             />
-          )}
+          </div>
         </div>
       </CardContent>
     </Card>
