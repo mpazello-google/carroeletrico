@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { getSchedulerInterval } from "@/hooks/useLoadScheduler";
 
 export function useRelays(deviceId?: string) {
@@ -28,6 +28,9 @@ export function useRelays(deviceId?: string) {
   return query;
 }
 
+// Guard to prevent overlapping poll invocations
+let pollInFlight = false;
+
 export function useStatusPoll(deviceId?: string) {
   const queryClient = useQueryClient();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -40,34 +43,45 @@ export function useStatusPoll(deviceId?: string) {
     return () => window.removeEventListener("scheduler-interval-changed", handler);
   }, []);
 
-  useEffect(() => {
-    const poll = async () => {
-      try {
-        console.log("Polling MQTT status...");
-        const { data, error } = await supabase.functions.invoke("mqtt-status-poll");
-        if (error) {
-          console.error("Status poll error:", error.message);
-          return;
-        }
-        console.log("Status poll result:", data);
-        if (deviceId) {
-          queryClient.invalidateQueries({ queryKey: ["relays", deviceId] });
-          queryClient.invalidateQueries({ queryKey: ["device", deviceId] });
-        }
-        queryClient.invalidateQueries({ queryKey: ["relays"] });
-        queryClient.invalidateQueries({ queryKey: ["devices"] });
-      } catch (err) {
-        console.error("Status poll failed:", err);
+  const poll = useCallback(async () => {
+    // Skip if another poll is already running
+    if (pollInFlight) {
+      console.log("Poll skipped — previous still in flight");
+      return;
+    }
+    pollInFlight = true;
+    try {
+      console.log("Polling MQTT status...");
+      const { data, error } = await supabase.functions.invoke("mqtt-status-poll");
+      if (error) {
+        console.error("Status poll error:", error.message);
+        return;
       }
-    };
+      console.log("Status poll result:", data);
+      if (deviceId) {
+        queryClient.invalidateQueries({ queryKey: ["relays", deviceId] });
+        queryClient.invalidateQueries({ queryKey: ["device", deviceId] });
+      }
+      queryClient.invalidateQueries({ queryKey: ["relays"] });
+      queryClient.invalidateQueries({ queryKey: ["devices"] });
+    } catch (err) {
+      console.error("Status poll failed:", err);
+    } finally {
+      pollInFlight = false;
+    }
+  }, [deviceId, queryClient]);
+
+  useEffect(() => {
+    // Enforce minimum interval of 6s (poll timeout is 5s)
+    const safeInterval = Math.max(intervalMs, 6000);
 
     poll();
-    intervalRef.current = setInterval(poll, intervalMs);
+    intervalRef.current = setInterval(poll, safeInterval);
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [deviceId, queryClient, intervalMs]);
+  }, [poll, intervalMs]);
 }
 
 // Track in-flight mutations to avoid invalidation conflicts
