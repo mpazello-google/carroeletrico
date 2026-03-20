@@ -141,8 +141,41 @@ export function useToggleRelay() {
         });
       }
     },
-    onSuccess: () => {
+    onMutate: async ({ relayId, state, deviceId }) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["relays"] });
+      await queryClient.cancelQueries({ queryKey: ["relays", deviceId] });
+
+      // Snapshot previous value
+      const previousRelays = queryClient.getQueryData(["relays", deviceId]);
+      const previousAllRelays = queryClient.getQueryData(["relays"]);
+
+      // Optimistically update relay state
+      const updateRelayData = (old: any) => {
+        if (!old) return old;
+        return old.map((r: any) =>
+          r.id === relayId ? { ...r, state } : r
+        );
+      };
+
+      queryClient.setQueryData(["relays", deviceId], updateRelayData);
+      queryClient.setQueryData(["relays"], updateRelayData);
+
+      return { previousRelays, previousAllRelays, deviceId };
+    },
+    onError: (_err, _vars, context) => {
+      // Rollback on error
+      if (context?.previousRelays !== undefined) {
+        queryClient.setQueryData(["relays", context.deviceId], context.previousRelays);
+      }
+      if (context?.previousAllRelays !== undefined) {
+        queryClient.setQueryData(["relays"], context.previousAllRelays);
+      }
+    },
+    onSettled: (_data, _err, vars) => {
       queryClient.invalidateQueries({ queryKey: ["relays"] });
+      queryClient.invalidateQueries({ queryKey: ["relays", vars.deviceId] });
+      queryClient.invalidateQueries({ queryKey: ["loads"] });
     },
   });
 }
