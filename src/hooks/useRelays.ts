@@ -70,6 +70,9 @@ export function useStatusPoll(deviceId?: string) {
   }, [deviceId, queryClient, intervalMs]);
 }
 
+// Track in-flight mutations to avoid invalidation conflicts
+const pendingMutations = new Map<string, number>();
+
 export function useToggleRelay() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -87,15 +90,13 @@ export function useToggleRelay() {
       });
 
       if (state) {
-        // Create a manual load entry when turning ON
         await supabase.from("loads").insert({
           relay_id: relayId,
-          requested_current: 0, // will be filled from relay config
+          requested_current: 0,
           duration_hours: 0,
           start_time: new Date().toISOString(),
           status: "running" as const,
         });
-        // Update with relay's actual current
         const { data: relay } = await supabase
           .from("relays")
           .select("max_current")
@@ -109,7 +110,6 @@ export function useToggleRelay() {
             .eq("duration_hours", 0);
         }
       } else {
-        // Complete manual loads when turning OFF
         await supabase.from("loads")
           .update({
             status: "completed" as const,
@@ -141,7 +141,11 @@ export function useToggleRelay() {
         });
       }
     },
+    mutationKey: ["toggle-relay"],
     onMutate: async ({ relayId, state, deviceId }) => {
+      // Track this relay's pending count
+      pendingMutations.set(relayId, (pendingMutations.get(relayId) || 0) + 1);
+
       // Cancel outgoing refetches
       await queryClient.cancelQueries({ queryKey: ["relays"] });
       await queryClient.cancelQueries({ queryKey: ["relays", deviceId] });
@@ -161,10 +165,9 @@ export function useToggleRelay() {
       queryClient.setQueryData(["relays", deviceId], updateRelayData);
       queryClient.setQueryData(["relays"], updateRelayData);
 
-      return { previousRelays, previousAllRelays, deviceId };
+      return { previousRelays, previousAllRelays, deviceId, relayId };
     },
     onError: (_err, _vars, context) => {
-      // Rollback on error
       if (context?.previousRelays !== undefined) {
         queryClient.setQueryData(["relays", context.deviceId], context.previousRelays);
       }
@@ -172,10 +175,22 @@ export function useToggleRelay() {
         queryClient.setQueryData(["relays"], context.previousAllRelays);
       }
     },
-    onSettled: (_data, _err, vars) => {
-      queryClient.invalidateQueries({ queryKey: ["relays"] });
-      queryClient.invalidateQueries({ queryKey: ["relays", vars.deviceId] });
-      queryClient.invalidateQueries({ queryKey: ["loads"] });
+    onSettled: (_data, _err, vars, context) => {
+      // Decrement pending count
+      const relayId = context?.relayId || vars.relayId;
+      const count = (pendingMutations.get(relayId) || 1) - 1;
+      if (count <= 0) {
+        pendingMutations.delete(relayId);
+      } else {
+        pendingMutations.set(relayId, count);
+      }
+
+      // Only invalidate when no more pending mutations for this relay
+      if (count <= 0) {
+        queryClient.invalidateQueries({ queryKey: ["relays"] });
+        queryClient.invalidateQueries({ queryKey: ["relays", vars.deviceId] });
+        queryClient.invalidateQueries({ queryKey: ["loads"] });
+      }
     },
   });
 }
