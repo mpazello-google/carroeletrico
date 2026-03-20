@@ -105,68 +105,66 @@ export function useToggleRelay() {
           .update({ state })
           .eq("id", relayId);
         if (error) throw error;
-      const { error } = await supabase
-        .from("relays")
-        .update({ state })
-        .eq("id", relayId);
-      if (error) throw error;
 
-      // Log the command
-      await supabase.from("relay_commands").insert({
-        relay_id: relayId,
-        command: { state, ts: Date.now(), source: "manual" },
-      });
-
-      if (state) {
-        await supabase.from("loads").insert({
+        // Log the command
+        await supabase.from("relay_commands").insert({
           relay_id: relayId,
-          requested_current: 0,
-          duration_hours: 0,
-          start_time: new Date().toISOString(),
-          status: "running" as const,
+          command: { state, ts: Date.now(), source: "manual" },
         });
-        const { data: relay } = await supabase
-          .from("relays")
-          .select("max_current")
-          .eq("id", relayId)
-          .single();
-        if (relay) {
+
+        if (state) {
+          await supabase.from("loads").insert({
+            relay_id: relayId,
+            requested_current: 0,
+            duration_hours: 0,
+            start_time: new Date().toISOString(),
+            status: "running" as const,
+          });
+          const { data: relay } = await supabase
+            .from("relays")
+            .select("max_current")
+            .eq("id", relayId)
+            .single();
+          if (relay) {
+            await supabase.from("loads")
+              .update({ requested_current: relay.max_current })
+              .eq("relay_id", relayId)
+              .eq("status", "running")
+              .eq("duration_hours", 0);
+          }
+        } else {
           await supabase.from("loads")
-            .update({ requested_current: relay.max_current })
+            .update({
+              status: "completed" as const,
+              end_time: new Date().toISOString(),
+            })
             .eq("relay_id", relayId)
-            .eq("status", "running")
-            .eq("duration_hours", 0);
+            .eq("status", "running");
         }
-      } else {
-        await supabase.from("loads")
-          .update({
-            status: "completed" as const,
-            end_time: new Date().toISOString(),
-          })
-          .eq("relay_id", relayId)
-          .eq("status", "running");
-      }
 
-      // Fetch device info
-      const { data: device } = await supabase
-        .from("devices")
-        .select("device_id")
-        .eq("id", deviceId)
-        .single();
+        // Fetch device info
+        const { data: device } = await supabase
+          .from("devices")
+          .select("device_id")
+          .eq("id", deviceId)
+          .single();
 
-      if (device) {
-        const payload = {
-          device: device.device_id,
-          [`relay${relayNumber}`]: state,
-          ts: Math.floor(Date.now() / 1000),
-        };
+        if (device) {
+          const payload = {
+            device: device.device_id,
+            [`relay${relayNumber}`]: state,
+            ts: Math.floor(Date.now() / 1000),
+          };
 
-        await supabase.functions.invoke("mqtt-publish", {
-          body: {
-            topic: `devices/${device.device_id}/command`,
-            payload,
-          },
-        });
+          await supabase.functions.invoke("mqtt-publish", {
+            body: {
+              topic: `devices/${device.device_id}/command`,
+              payload,
+            },
+          });
+        }
+      } finally {
+        mutationLocks.delete(relayId);
       }
     },
     mutationKey: ["toggle-relay"],
